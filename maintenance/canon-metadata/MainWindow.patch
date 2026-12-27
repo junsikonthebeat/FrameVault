@@ -1,0 +1,37 @@
+diff --git a/src/FrameVault/MainWindow.xaml.cs b/src/FrameVault/MainWindow.xaml.cs
+index f809f00..7bfad6a 100644
+--- a/src/FrameVault/MainWindow.xaml.cs
++++ b/src/FrameVault/MainWindow.xaml.cs
+@@ -340,7 +340,7 @@ public sealed partial class MainWindow : Window
+             StatusText.Text = $"가장 최근 사진의 카메라 정보를 읽는 중입니다: {latest.FileName}";
+             CameraMetadataSummary metadata;
+             await using (var stream = await latest.OpenReadAsync(ct))
+-                metadata = await Task.Run(() => CameraMetadataReader.Read(stream, latest), ct);
++                metadata = await Task.Run(() => CameraMetadataReader.Read(stream, latest, ct), ct);
+ 
+             var panel = new StackPanel { Spacing = 8, MinWidth = 470 };
+             panel.Children.Add(new TextBlock
+@@ -364,14 +364,22 @@ public sealed partial class MainWindow : Window
+             }
+ 
+             AddField("최근 촬영 일시", metadata.CaptureDate);
+-            AddField("총 셔터수", metadata.ShutterCount);
++            AddField("셔터/촬영 카운터", metadata.ShutterCount);
++            panel.Children.Add(new TextBlock { Text = metadata.CounterNote, TextWrapping = TextWrapping.Wrap, Opacity = 0.7, FontSize = 12 });
++            AddField("카메라 제조사", metadata.CameraMake);
+             AddField("카메라 기종", metadata.CameraModel);
++            AddField("펌웨어", metadata.FirmwareVersion);
+             AddField("시리얼 번호", metadata.SerialNumber);
+             AddField("카메라 바디 제조일자", metadata.BodyManufactureDate);
+             panel.Children.Add(new Border { Height = 12 });
+             AddField("렌즈 제조사", metadata.LensMake);
+             AddField("렌즈 모델명", metadata.LensModel);
+             AddField("렌즈 스펙 정보", metadata.LensInfo);
++            if (!string.IsNullOrWhiteSpace(metadata.LensIdentification))
++                AddField("렌즈 식별 (추정)", metadata.LensIdentification);
++            if (!string.IsNullOrWhiteSpace(metadata.MetadataNote))
++                panel.Children.Add(new TextBlock { Text = metadata.MetadataNote, TextWrapping = TextWrapping.Wrap, Opacity = 0.7, FontSize = 12 });
++            panel.Children.Add(new TextBlock { Text = "선택한 사진의 EXIF 기준입니다. 제조일 등 사진에 없는 정보는 임의로 추정하지 않습니다.", TextWrapping = TextWrapping.Wrap, Opacity = 0.7, FontSize = 12 });
+ 
+             var dialog = new ContentDialog
+             {

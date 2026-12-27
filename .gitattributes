@@ -1,0 +1,4 @@
+# Preserve the verified upstream Windows package byte-for-byte.
+app/tools/exiftool/** -text -diff
+# Unified diff context intentionally contains single-space lines.
+maintenance/**/*.patch -whitespace
